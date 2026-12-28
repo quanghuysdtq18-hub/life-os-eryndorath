@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090B10" />
+  <meta name="description" content="LIFE OS × ARCH-15 — Personal Command Center v4.0 for eryndorath" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LIFE OS" />
+  <title>LIFE OS × ARCH-15 — eryndorath</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23090B10'/%3E%3Crect x='5' y='5' width='54' height='54' rx='10' fill='%23111621' stroke='%233B82F6' stroke-width='2.5'/%3E%3Cpath d='M16 44V20h6v18h12v6H16z' fill='%23F1F5F9'/%3E%3Ccircle cx='42' cy='32' r='9' fill='none' stroke='%23F1F5F9' stroke-width='5'/%3E%3Ccircle cx='48' cy='15' r='3.5' fill='%2306B6D4'/%3E%3C/svg%3E" />
+
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/layout.css" />
+  <link rel="stylesheet" href="./css/components.css" />
+  <link rel="stylesheet" href="./css/responsive.css" />
+</head>
+<body>
+  <!-- Demo Mode Isolation Banner -->
+  <div class="demo-banner" id="demoBanner" role="status" aria-live="polite">
+    <div class="demo-banner-left">
+      <span id="demoBannerIcon"></span>
+      <span>[DEMO MODE] Bạn đang xem dữ liệu mô phỏng. Dữ liệu thật đã được sao lưu cách ly an toàn.</span>
+    </div>
+    <button type="button" class="btn-exit-demo" id="btnExitDemoGlobal">Exit &amp; Clear Demo Data</button>
+  </div>
+
+  <div class="app-shell">
+    <!-- Left Sidebar (Desktop 256px / 64px rail, Mobile Drawer) -->
+    <aside class="sidebar" id="appSidebar" aria-label="Điều hướng 20 phân hệ">
+      <div class="sidebar-brand">
+        <button type="button" class="brand-mark-btn" id="btnBrandHome" title="LIFE OS × ARCH-15 — Dashboard">
+          <span class="brand-logo">LO</span>
+          <span class="brand-text">
+            <span class="brand-name">LIFE OS × ARCH-15</span>
+            <span class="brand-sub">eryndorath · v4.0</span>
+          </span>
+        </button>
+        <button type="button" class="sidebar-collapse-btn" id="btnCollapseSidebar" aria-label="Thu gọn/mở rộng sidebar" title="Thu gọn/mở rộng thanh bên"></button>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebarNav" aria-label="Danh sách phân hệ"></nav>
+
+      <div class="sidebar-footer" id="sidebarFooter"></div>
+    </aside>
+
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+    <!-- Main Workspace -->
+    <div class="app-main">
+      <header class="topbar" id="appTopbar">
+        <div class="topbar-left">
+          <button type="button" class="btn btn-ghost btn-icon topbar-menu-btn" id="btnMobileMenu" aria-label="Mở menu điều hướng"></button>
+          <div class="topbar-breadcrumb">
+            <span class="topbar-group-label" id="topbarGroupLabel">1. Command Center</span>
+            <span class="topbar-sep">/</span>
+            <span class="topbar-page-title" id="topbarPageTitle">Dashboard</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button type="button" class="mini-timer-pill" id="miniTimerPill" title="Mở Focus Timer">
+            <span class="mini-timer-dot"></span>
+            <span class="tabular" id="miniTimerText">50:00</span>
+            <span class="fs-xs text-secondary" id="miniTimerLabel">EN</span>
+          </button>
+
+          <button type="button" class="cmdk-trigger" id="btnCmdk" aria-label="Tìm kiếm nhanh (Ctrl+K)">
+            <span id="cmdkIconSlot"></span>
+            <span class="cmdk-trigger-text">Tìm nhanh...</span>
+            <kbd>Ctrl+K</kbd>
+          </button>
+
+          <button type="button" class="btn btn-sm" id="btnQuickAdd" title="Quick Add (Alt+N)">
+            <span id="qaIconSlot"></span>
+            <span class="topbar-quickadd-label">Quick Add</span>
+          </button>
+
+          <button type="button" class="btn btn-primary btn-sm" id="btnEveningCheckin" title="Evening 10-Min Check-in (Alt+E)">
+            <span id="ckIconSlot"></span>
+            <span class="topbar-checkin-label">Check-in</span>
+          </button>
+
+          <button type="button" class="btn btn-ghost btn-icon" id="btnThemeToggle" aria-label="Chuyển Dark / Light Mode" title="Chuyển giao diện Sáng / Tối"></button>
+        </div>
+      </header>
+
+      <main class="page-wrapper" id="pageRoot" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation Bar (5 Buttons) -->
+  <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Điều hướng nhanh di động">
+    <a href="#/dashboard" class="mobile-nav-btn" data-nav-route="dashboard">
+      <span data-mnav-icon="dashboard"></span>
+      <span>Dashboard</span>
+    </a>
+    <a href="#/habits" class="mobile-nav-btn" data-nav-route="habits">
+      <span data-mnav-icon="flame"></span>
+      <span>Hôm nay</span>
+    </a>
+    <button type="button" class="mobile-nav-fab" id="btnMobileFab" aria-label="Mở Evening Check-in">
+      <span class="mobile-nav-fab-circle" data-mnav-icon="plus"></span>
+      <span>Check-in</span>
+    </button>
+    <a href="#/finance" class="mobile-nav-btn" data-nav-route="finance">
+      <span data-mnav-icon="wallet"></span>
+      <span>Tài chính</span>
+    </a>
+    <button type="button" class="mobile-nav-btn" id="btnMobileAllModules" aria-label="Mở toàn bộ 20 phân hệ">
+      <span data-mnav-icon="grid"></span>
+      <span>20 Modules</span>
+    </button>
+  </nav>
+
+  <!-- Floating Roots -->
+  <div id="modalRoot"></div>
+  <div id="cmdkRoot"></div>
+  <div class="toast-container" id="toastRoot" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Core Scripts (Ordered classic scripts — 100% file:// CORS-free) -->
+  <script src="./js/core/namespace.js"></script>
+  <script src="./js/core/icons.js"></script>
+  <script src="./js/core/utils.js"></script>
+  <script src="./js/core/blueprint.js"></script>
+  <script src="./js/core/store.js"></script>
+  <script src="./js/core/alerts.js"></script>
+  <script src="./js/core/charts.js"></script>
+  <script src="./js/core/audit-exporter.js"></script>
+  <script src="./js/core/registry.js"></script>
+  <script src="./js/core/router.js"></script>
+  <script src="./js/core/ui.js"></script>
+
+  <!-- 20 Feature Modules -->
+  <script src="./js/modules/m01-dashboard.js"></script>
+  <script src="./js/modules/m02-profile.js"></script>
+  <script src="./js/modules/m03-goals.js"></script>
+  <script src="./js/modules/m04-tasks.js"></script>
+  <script src="./js/modules/m05-health.js"></script>
+  <script src="./js/modules/m06-fitness.js"></script>
+  <script src="./js/modules/m07-appearance.js"></script>
+  <script src="./js/modules/m08-finance.js"></script>
+  <script src="./js/modules/m09-skills.js"></script>
+  <script src="./js/modules/m10-education.js"></script>
+  <script src="./js/modules/m11-programming.js"></script>
+  <script src="./js/modules/m12-english.js"></script>
+  <script src="./js/modules/m13-mindset.js"></script>
+  <script src="./js/modules/m14-habits.js"></script>
+  <script src="./js/modules/m15-time.js"></script>
+  <script src="./js/modules/m16-calendar.js"></script>
+  <script src="./js/modules/m17-knowledge.js"></script>
+  <script src="./js/modules/m18-analytics.js"></script>
+  <script src="./js/modules/m19-audit.js"></script>
+  <script src="./js/modules/m20-settings.js"></script>
+
+  <!-- Application Bootstrap -->
+  <script src="./js/app.js"></script>
+</body>
+</html>
