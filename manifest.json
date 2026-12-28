@@ -1,8 +1,10 @@
 {
+  "id": "./",
   "name": "LIFE OS × ARCH-15 — eryndorath",
   "short_name": "LIFE OS",
   "description": "Personal Command Center for eryndorath — ARCH-15 v4.0 Enterprise Single-User OS",
-  "start_url": "./index.html",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#090B10",
@@ -10,16 +12,22 @@
   "lang": "vi",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%23090B10'/%3E%3Crect x='16' y='16' width='160' height='160' rx='26' fill='%23111621' stroke='%233B82F6' stroke-width='5'/%3E%3Cpath d='M52 130V62h15v55h33v13H52z' fill='%23F1F5F9'/%3E%3Ccircle cx='126' cy='96' r='26' fill='none' stroke='%23F1F5F9' stroke-width='14'/%3E%3Ccircle cx='144' cy='46' r='9' fill='%2306B6D4'/%3E%3C/svg%3E",
+      "src": "./icons/icon-192.png",
       "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%23090B10'/%3E%3Crect x='44' y='44' width='424' height='424' rx='68' fill='%23111621' stroke='%233B82F6' stroke-width='12'/%3E%3Cpath d='M138 346V166h40v146h88v34H138z' fill='%23F1F5F9'/%3E%3Ccircle cx='336' cy='256' r='70' fill='none' stroke='%23F1F5F9' stroke-width='36'/%3E%3Ccircle cx='384' cy='122' r='24' fill='%2306B6D4'/%3E%3C/svg%3E",
+      "src": "./icons/icon-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
