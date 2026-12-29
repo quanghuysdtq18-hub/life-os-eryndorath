@@ -2,7 +2,7 @@
    LIFE OS × ARCH-15 — Offline Service Worker (PWA Mode)
    Registered only on HTTP/HTTPS origins; skipped safely on file://
    ========================================================================== */
-var CACHE_NAME = 'life-os-eryndorath-v4-0-1';
+var CACHE_NAME = 'life-os-eryndorath-v4-0-2';
 var ASSETS = [
   './',
   './index.html',
@@ -20,6 +20,7 @@ var ASSETS = [
   './js/core/utils.js',
   './js/core/blueprint.js',
   './js/core/store.js',
+  './js/core/sync.js',
   './js/core/alerts.js',
   './js/core/charts.js',
   './js/core/audit-exporter.js',

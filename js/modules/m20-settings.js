@@ -13,6 +13,8 @@
     var bytes = LifeOS.core.store.getStorageUsageBytes();
     var kb = (bytes / 1024).toFixed(1);
     var hasSnap = LifeOS.core.store.hasPreImportSnapshot();
+    var syncCfg = LifeOS.core.sync ? LifeOS.core.sync.loadConfig() : { token: '', gistId: '', autoSync: false, lastSyncAt: null, lastStatus: '' };
+    var syncReady = Boolean(syncCfg.token && syncCfg.gistId);
 
     var html = LifeOS.ui.pageHeader({
       title: 'Settings & Data Control',
@@ -22,6 +24,31 @@
     });
 
     html += '<div class="grid-12">' +
+      // Cloud Sync (GitHub Private Gist)
+      '<div class="card col-12 stack-md">' +
+        '<div class="card-header"><span class="card-title">' + ic('refresh', 14) + ' Đồng bộ đám mây (GitHub Private Gist)</span>' +
+          '<span class="badge ' + (syncReady ? 'badge-success' : 'badge-warning') + '">' + (syncReady ? 'ĐÃ KẾT NỐI' : 'CHƯA CẤU HÌNH') + '</span></div>' +
+        '<div class="form-grid">' +
+          '<div class="form-group"><label class="form-label">GitHub Token (chỉ cần quyền <code>gist</code>)</label>' +
+            '<input type="password" class="input mono" id="syncToken" placeholder="ghp_xxxxxxxxxxxx" value="' + u.esc(syncCfg.token) + '" autocomplete="off"/></div>' +
+          '<div class="form-group"><label class="form-label">Gist ID (bí mật)</label>' +
+            '<input type="text" class="input mono" id="syncGistId" placeholder="Để trống nếu bấm Tạo Gist mới" value="' + u.esc(syncCfg.gistId) + '" autocomplete="off"/></div>' +
+        '</div>' +
+        '<div class="row-between" style="flex-wrap:wrap;gap:10px;">' +
+          '<label class="checkbox-row"><input type="checkbox" id="syncAutoChk"' + (syncCfg.autoSync ? ' checked' : '') + '/><span>Tự động Push lên Gist sau 2.5s mỗi khi có thay đổi (tắt khi đang Demo Mode)</span></label>' +
+          '<span class="fs-xs text-muted mono">' + (syncCfg.lastSyncAt ? ('Lần cuối: ' + new Date(syncCfg.lastSyncAt).toLocaleString('vi-VN')) : 'Chưa đồng bộ lần nào') + (syncCfg.lastStatus ? (' · ' + u.esc(syncCfg.lastStatus)) : '') + '</span>' +
+        '</div>' +
+        '<div class="row-wrap">' +
+          '<button class="btn btn-primary" id="btnSyncSave">' + ic('check', 14) + ' Lưu cấu hình</button>' +
+          '<button class="btn" id="btnSyncCreateGist">' + ic('plus', 14) + ' Tạo Gist bí mật mới</button>' +
+          '<button class="btn" id="btnSyncPull"' + (syncReady ? '' : ' disabled') + '>' + ic('download', 14) + ' Pull (Kéo về máy này)</button>' +
+          '<button class="btn" id="btnSyncPush"' + (syncReady ? '' : ' disabled') + '>' + ic('upload', 14) + ' Push (Đẩy lên cloud)</button>' +
+          (syncReady ? '<button class="btn btn-danger" id="btnSyncClear">' + ic('trash', 14) + ' Ngắt kết nối</button>' : '') +
+        '</div>' +
+        '<div class="domain-disclaimer">' + ic('info', 14) +
+          '<span><strong>Bảo mật:</strong> Token chỉ lưu cục bộ trong <code>localStorage</code> của từng thiết bị, <strong>không</strong> xuất vào file JSON backup và <strong>không</strong> đẩy lên repo Public. Mỗi máy (Laptop &amp; Điện thoại) chỉ cần dán cùng <strong>Token + Gist ID</strong> một lần duy nhất.</span></div>' +
+      '</div>' +
+
       // Appearance & Behavior
       '<div class="card col-5 stack-md">' +
         '<div class="card-header"><span class="card-title">' + ic('settings', 14) + ' Giao diện & Cấu hình</span></div>' +
@@ -101,6 +128,82 @@
   function afterRender(container) {
     var u = LifeOS.core.utils;
     var s = LifeOS.core.store.getState();
+
+    // Cloud Sync handlers
+    var btnSyncSave = document.getElementById('btnSyncSave');
+    if (btnSyncSave && LifeOS.core.sync) {
+      btnSyncSave.onclick = function () {
+        var cur = LifeOS.core.sync.loadConfig();
+        cur.token = document.getElementById('syncToken').value.trim();
+        cur.gistId = document.getElementById('syncGistId').value.trim();
+        cur.autoSync = document.getElementById('syncAutoChk').checked;
+        LifeOS.core.sync.saveConfig(cur);
+        LifeOS.ui.toast('Đã lưu cấu hình Cloud Sync', cur.gistId ? ('Gist ID: ' + cur.gistId.slice(0, 10) + '...') : 'Hãy bấm "Tạo Gist bí mật mới" nếu chưa có Gist ID.', 'success');
+        LifeOS.core.router.refresh();
+      };
+    }
+    var btnSyncCreate = document.getElementById('btnSyncCreateGist');
+    if (btnSyncCreate && LifeOS.core.sync) {
+      btnSyncCreate.onclick = function () {
+        var token = document.getElementById('syncToken').value.trim();
+        if (!token) { LifeOS.ui.toast('Thiếu Token', 'Nhập GitHub Personal Access Token (quyền gist) trước.', 'warning'); return; }
+        btnSyncCreate.disabled = true;
+        LifeOS.core.sync.createSecretGist(token).then(function (res) {
+          LifeOS.ui.toast('Đã tạo Gist bí mật!', 'Gist ID: ' + res.gistId + ' — hãy copy ID này dán sang thiết bị kia.', 'success', 7000);
+          LifeOS.core.router.refresh();
+        }).catch(function (err) {
+          btnSyncCreate.disabled = false;
+          LifeOS.ui.toast('Tạo Gist thất bại', err.message, 'danger', 6000);
+        });
+      };
+    }
+    var btnSyncPull = document.getElementById('btnSyncPull');
+    if (btnSyncPull && LifeOS.core.sync) {
+      btnSyncPull.onclick = function () {
+        LifeOS.ui.confirmDialog({
+          title: 'Pull dữ liệu từ Cloud',
+          message: 'Dữ liệu trên máy này sẽ được thay bằng bản mới nhất trên GitHub Private Gist (hệ thống tự tạo preImportSnapshot trước khi ghi đè).',
+          confirmText: 'Pull ngay'
+        }).then(function (ok) {
+          if (!ok) return;
+          btnSyncPull.disabled = true;
+          LifeOS.core.sync.pullNow().then(function () {
+            LifeOS.ui.toast('Pull thành công!', 'Đã đồng bộ dữ liệu mới nhất từ Gist.', 'success');
+            LifeOS.core.router.refresh();
+          }).catch(function (err) {
+            btnSyncPull.disabled = false;
+            LifeOS.ui.toast('Pull thất bại', err.message, 'danger', 6000);
+          });
+        });
+      };
+    }
+    var btnSyncPush = document.getElementById('btnSyncPush');
+    if (btnSyncPush && LifeOS.core.sync) {
+      btnSyncPush.onclick = function () {
+        if (LifeOS.core.store.getState().isDemoMode) {
+          LifeOS.ui.toast('Đang bật Demo Mode', 'Hãy thoát Demo Mode trước khi Push lên dữ liệu thật trên Gist.', 'warning');
+          return;
+        }
+        btnSyncPush.disabled = true;
+        LifeOS.core.sync.pushNow({ auto: false }).then(function () {
+          LifeOS.ui.toast('Push thành công!', 'Đã lưu bản mới nhất lên GitHub Private Gist.', 'success');
+          LifeOS.core.router.refresh();
+        }).catch(function (err) {
+          btnSyncPush.disabled = false;
+          LifeOS.ui.toast('Push thất bại', err.message, 'danger', 6000);
+        });
+      };
+    }
+    var btnSyncClear = document.getElementById('btnSyncClear');
+    if (btnSyncClear && LifeOS.core.sync) {
+      btnSyncClear.onclick = function () {
+        LifeOS.ui.confirmDialog({ title: 'Ngắt kết nối Cloud Sync', message: 'Xóa Token & Gist ID khỏi thiết bị này? (Dữ liệu trên Gist vẫn giữ nguyên.)', danger: true }).then(function (ok) {
+          if (!ok) return;
+          LifeOS.core.sync.clearConfig();
+          LifeOS.core.router.refresh();
+        });
+      };
+    }
 
     container.querySelectorAll('[data-set-theme]').forEach(function (b) {
       b.onclick = function () {

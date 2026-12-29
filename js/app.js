@@ -343,6 +343,9 @@
     syncDemoBanner();
     bindGlobalEvents();
     LifeOS.core.router.start();
+    if (LifeOS.core.sync && LifeOS.core.sync.initAutoSyncListener) {
+      LifeOS.core.sync.initAutoSyncListener();
+    }
     renderSidebar();
     updateMiniTimerUI();
     registerServiceWorker();
